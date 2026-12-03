@@ -2,13 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Visualizador AR de Bogie Ferroviario</title>
 
-  <script type="module"
-    src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
-  </script>
+  <!-- CDN oficial de Google (estable en iOS Safari y Android) -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
   <style>
     body {
@@ -46,7 +44,6 @@
       padding: 16px;
     }
 
-    /* --- BOTONES DE SELECCIÓN DE MODELO --- */
     .mode-switcher {
       display: flex;
       gap: 10px;
@@ -64,10 +61,6 @@
       font-weight: bold;
       cursor: pointer;
       transition: all 0.2s ease;
-    }
-
-    .mode-btn:hover {
-      background: #e9edf2;
     }
 
     .mode-btn.active {
@@ -109,10 +102,6 @@
       color: #1769aa;
       text-decoration: none;
       font-weight: bold;
-    }
-
-    .panel a:hover {
-      text-decoration: underline;
     }
 
     /* --- TABLA SEMÁFORO EN LA PÁGINA WEB --- */
@@ -174,15 +163,16 @@
       left: 50%;
       transform: translateX(-50%);
       box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+      z-index: 15;
     }
 
-    /* --- PANEL DE TEXTO EN AR --- */
+    /* --- OVERLAY WEBXR (ANDROID) --- */
     #ar-info-panel {
       display: none;
       position: absolute;
       top: 16px;
       left: 16px;
-      max-width: 270px;
+      max-width: 260px;
       background: rgba(23, 37, 54, 0.92);
       color: white;
       padding: 14px 16px;
@@ -193,35 +183,162 @@
 
     #ar-info-panel h3 { margin: 0 0 6px; font-size: 15px; }
     #ar-info-panel p { margin: 4px 0; font-size: 12px; line-height: 1.35; }
-    #ar-info-panel a { color: #64b5f6; text-decoration: none; font-weight: bold; pointer-events: auto; }
 
-    /* --- TABLA SEMÁFORO COMPACTA DENTRO DEL AR --- */
     #ar-tabla-mantenimiento {
       display: none;
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 11px;
     }
 
-    #ar-tabla-mantenimiento th,
     #ar-tabla-mantenimiento td {
-      padding: 5px 4px;
-      text-align: left;
+      padding: 4px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      vertical-align: top;
-      line-height: 1.25;
     }
 
-    #ar-tabla-mantenimiento th {
-      color: #90caf9;
-      font-weight: bold;
-      font-size: 11px;
+    #ar-watermark {
+      display: none;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 100px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 6px;
+      padding: 5px;
+      z-index: 10;
     }
 
-    .ar-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px
+    model-viewer.is-in-ar #ar-info-panel,
+    model-viewer.is-in-ar #ar-watermark {
+      display: block;
+    }
+    model-viewer.is-in-ar #ar-button {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Visualizador AR Bogie</h2>
+  <img src="LogoPacific.jpeg" alt="Logo Pacific+ Vehicles" class="header-logo">
+</header>
+
+<main>
+  <h2>Bogie Ferrocarril del Pacifico</h2>
+
+  <div class="mode-switcher">
+    <button id="btn-vista-normal" type="button" class="mode-btn active" onclick="cambiarModo('normal')">
+      Vista General
+    </button>
+    <button id="btn-mantenimiento" type="button" class="mode-btn" onclick="cambiarModo('mantenimiento')">
+      Mantenimiento en tiempo real
+    </button>
+  </div>
+
+  <!-- Nota: ar-modes="quick-look webxr scene-viewer" asegura compatibilidad total en iOS y Android -->
+  <model-viewer
+    id="bogie"
+    src="Bogie.glb"
+    alt="Modelo 3D del bogie"
+    ar
+    ar-modes="quick-look webxr scene-viewer"
+    ar-placement="floor"
+    ar-scale="fixed"
+    camera-controls
+    shadow-intensity="1"
+    exposure="1">
+
+    <button id="ar-button" slot="ar-button">
+      Visualizar en mi espacio
+    </button>
+
+    <div id="ar-info-panel">
+      <h3 id="ar-titulo">Bogie - Ferrocarril del Pacífico</h3>
+      <p><strong>Créditos:</strong> Sebastian Troncoso y Juan Carlos Rengifo para Pacific+</p>
+      <table id="ar-tabla-mantenimiento">
+        <tbody>
+          <tr><td><span class="dot dot-rojo"></span> <strong>Rojo:</strong></td><td>Urgente prioritario</td></tr>
+          <tr><td><span class="dot dot-amarillo"></span> <strong>Amarillo:</strong></td><td>Requiere mantenimiento</td></tr>
+          <tr><td><span class="dot dot-verde"></span> <strong>Verde:</strong></td><td>En buen estado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <img id="ar-watermark" src="LogoPacific.jpeg" alt="Marca de agua Pacific+">
+  </model-viewer>
+
+  <section id="panel-mantenimiento" class="panel">
+    <h2>Código de Colores - Mantenimiento en Tiempo Real</h2>
+    <p>Prioridad y estado operativo de los componentes del bogie:</p>
+    <table class="tabla-semaforo">
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>Descripción / Acción Requerida</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-rojo"></span> Rojo</span></td>
+          <td>Componente requiere mantenimiento urgente prioritario.</td>
+        </tr>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-amarillo"></span> Amarillo</span></td>
+          <td>Componente requiere mantenimiento.</td>
+        </tr>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-verde"></span> Verde</span></td>
+          <td>Componente en buen estado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Bogie - Ferrocarril del Pacífico</h2>
+    <p><strong>Créditos:</strong> Sebastian Troncoso y Juan Carlos Rengifo para Pacific+</p>
+    <p><a href="https://www.pacificplus.co" target="_blank">www.pacificplus.co</a></p>
+  </section>
+</main>
+
+<script>
+  const modelViewer = document.getElementById('bogie');
+  const btnNormal = document.getElementById('btn-vista-normal');
+  const btnMantenimiento = document.getElementById('btn-mantenimiento');
+  const panelMantenimiento = document.getElementById('panel-mantenimiento');
+  const arTablaMantenimiento = document.getElementById('ar-tabla-mantenimiento');
+  const arTitulo = document.getElementById('ar-titulo');
+
+  function cambiarModo(modo) {
+    if (modo === 'mantenimiento') {
+      modelViewer.src = 'BOGIE_MANTENIMIENTO.glb';
+      panelMantenimiento.style.display = 'block';
+      arTablaMantenimiento.style.display = 'table';
+      btnMantenimiento.classList.add('active');
+      btnNormal.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Mantenimiento en Tiempo Real';
+    } else {
+      modelViewer.src = 'Bogie.glb';
+      panelMantenimiento.style.display = 'none';
+      arTablaMantenimiento.style.display = 'none';
+      btnNormal.classList.add('active');
+      btnMantenimiento.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Ferrocarril del Pacífico';
+    }
+  }
+
+  modelViewer.addEventListener('ar-status', (event) => {
+    if (event.detail.status === 'session-started') {
+      modelViewer.classList.add('is-in-ar');
+    } else if (event.detail.status === 'not-presenting') {
+      modelViewer.classList.remove('is-in-ar');
+    }
+  });
+</script>
+
+</body>
+</html>
