@@ -8,6 +8,7 @@
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -75,7 +76,9 @@
       background: white;
       border-radius: 12px;
       position: relative;
+      overflow: hidden;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      --poster-color: transparent;
     }
 
     .panel {
@@ -156,6 +159,7 @@
       background: #1769aa;
       color: white;
       font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
       position: absolute;
       bottom: 16px;
@@ -163,9 +167,10 @@
       transform: translateX(-50%);
       box-shadow: 0 4px 6px rgba(0,0,0,0.15);
       z-index: 15;
+      white-space: nowrap;
     }
 
-    /* --- OVERLAY WEBXR (ANDROID) --- */
+    /* --- OVERLAY AR EN ANDROID WEBXR (ESQUINA SUPERIOR IZQUIERDA) --- */
     #ar-info-panel {
       display: none;
       position: absolute;
@@ -177,7 +182,7 @@
       padding: 14px 16px;
       border-radius: 12px;
       pointer-events: none;
-      z-index: 10;
+      z-index: 20;
     }
 
     #ar-info-panel h3 { margin: 0 0 6px; font-size: 15px; }
@@ -187,4 +192,35 @@
       display: none;
       width: 100%;
       border-collapse: collapse;
-      margin-top
+      margin-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+    }
+
+    #ar-tabla-mantenimiento td {
+      padding: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* --- LOGO PACIFIC+ EN ESQUINA INFERIOR DERECHA DENTRO DE AR --- */
+    #ar-watermark {
+      display: none;
+      position: absolute;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      right: 16px;
+      width: 115px;
+      height: auto;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    model-viewer.is-in-ar #ar-info-panel,
+    model-viewer.is-in-ar #ar-watermark {
+      display: block;
+    }
+    model-viewer.is
