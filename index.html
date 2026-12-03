@@ -46,6 +46,35 @@
       padding: 16px;
     }
 
+    /* --- BOTONES DE SELECCIÓN DE MODELO --- */
+    .mode-switcher {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      padding: 10px 16px;
+      border: 2px solid #172536;
+      border-radius: 8px;
+      background: white;
+      color: #172536;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      background: #e9edf2;
+    }
+
+    .mode-btn.active {
+      background: #172536;
+      color: white;
+    }
+
     model-viewer {
       display: block;
       width: 100%;
@@ -54,6 +83,7 @@
       background: white;
       border-radius: 12px;
       position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
     .panel {
@@ -84,6 +114,52 @@
     .panel a:hover {
       text-decoration: underline;
     }
+
+    /* --- TABLA SEMÁFORO DE MANTENIMIENTO --- */
+    #panel-mantenimiento {
+      display: none;
+      border-top: 4px solid #1769aa;
+    }
+
+    .tabla-semaforo {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .tabla-semaforo th,
+    .tabla-semaforo td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e0e4e8;
+    }
+
+    .tabla-semaforo th {
+      background-color: #f4f5f7;
+      color: #172536;
+      font-weight: bold;
+    }
+
+    .badge-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-rojo { background-color: #d32f2f; }
+    .dot-amarillo { background-color: #fbc02d; }
+    .dot-verde { background-color: #388e3c; }
 
     #ar-button {
       padding: 12px 18px;
@@ -159,6 +235,10 @@
       #ar-watermark {
         width: 100px;
       }
+      .mode-btn {
+        flex: 1;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -172,6 +252,16 @@
 
 <main>
   <h2>Bogie Ferrocarril del Pacifico</h2>
+
+  <!-- Selector de modo -->
+  <div class="mode-switcher">
+    <button id="btn-vista-normal" class="mode-btn active" onclick="cambiarModo('normal')">
+      Vista General
+    </button>
+    <button id="btn-mantenimiento" class="mode-btn" onclick="cambiarModo('mantenimiento')">
+      Mantenimiento en tiempo real
+    </button>
+  </div>
 
   <model-viewer
     id="bogie"
@@ -191,7 +281,7 @@
 
     <!-- Panel de información izquierdo -->
     <div id="ar-info-panel">
-      <h3>Bogie - Ferrocarril del Pacífico</h3>
+      <h3 id="ar-titulo">Bogie - Ferrocarril del Pacífico</h3>
       <p><strong>Créditos:</strong> Sebastian Troncoso y Juan Carlos Rengifo para Pacific+</p>
       <p><a href="https://www.pacificplus.co" target="_blank">www.pacificplus.co</a></p>
     </div>
@@ -200,6 +290,46 @@
     <img id="ar-watermark" src="LogoPacific.jpeg" alt="Marca de agua Pacific+">
 
   </model-viewer>
+
+  <!-- Tabla de semáforo (visible solo en modo Mantenimiento en tiempo real) -->
+  <section id="panel-mantenimiento" class="panel">
+    <h2>Código de Colores - Mantenimiento en Tiempo Real</h2>
+    <p>Prioridad y estado operativo de los componentes del bogie:</p>
+    <table class="tabla-semaforo">
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>Descripción / Acción Requerida</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="badge-color">
+              <span class="dot dot-rojo"></span> Rojo
+            </span>
+          </td>
+          <td>Componente requiere mantenimiento urgente prioritario.</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="badge-color">
+              <span class="dot dot-amarillo"></span> Amarillo
+            </span>
+          </td>
+          <td>Componente requiere mantenimiento.</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="badge-color">
+              <span class="dot dot-verde"></span> Verde
+            </span>
+          </td>
+          <td>Componente en buen estado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
 
   <section class="panel">
     <h2>Bogie - Ferrocarril del Pacífico</h2>
@@ -210,6 +340,26 @@
 
 <script>
   const modelViewer = document.getElementById('bogie');
+  const btnNormal = document.getElementById('btn-vista-normal');
+  const btnMantenimiento = document.getElementById('btn-mantenimiento');
+  const panelMantenimiento = document.getElementById('panel-mantenimiento');
+  const arTitulo = document.getElementById('ar-titulo');
+
+  function cambiarModo(modo) {
+    if (modo === 'mantenimiento') {
+      modelViewer.src = 'BOGIE_MANTENIMIENTO.glb';
+      panelMantenimiento.style.display = 'block';
+      btnMantenimiento.classList.add('active');
+      btnNormal.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Mantenimiento en Tiempo Real';
+    } else {
+      modelViewer.src = 'Bogie.glb';
+      panelMantenimiento.style.display = 'none';
+      btnNormal.classList.add('active');
+      btnMantenimiento.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Ferrocarril del Pacífico';
+    }
+  }
 
   modelViewer.addEventListener('ar-status', (event) => {
     if (event.detail.status === 'session-started') {
