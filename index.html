@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Visualizador AR de Bogie Ferroviario</title>
 
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <!-- CDN oficial vigente y compatible con iOS Safari y Android Chrome -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -71,7 +72,8 @@
     model-viewer {
       display: block;
       width: 100%;
-      height: 60vh;
+      height: 58vh;
+      height: 58dvh;
       min-height: 350px;
       background: white;
       border-radius: 12px;
@@ -223,4 +225,156 @@
     model-viewer.is-in-ar #ar-watermark {
       display: block;
     }
-    model-viewer.is
+    model-viewer.is-in-ar #ar-button {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 12px 16px;
+      }
+      header h2 {
+        font-size: 1.2rem;
+      }
+      .header-logo {
+        height: 35px;
+      }
+      #ar-info-panel {
+        max-width: 215px;
+        padding: 12px;
+      }
+      #ar-watermark {
+        width: 95px;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        right: 14px;
+      }
+      .mode-btn {
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Visualizador AR Bogie</h2>
+  <img src="LogoPacific.jpeg" alt="Logo Pacific+ Vehicles" class="header-logo">
+</header>
+
+<main>
+  <h2>Bogie Ferrocarril del Pacifico</h2>
+
+  <div class="mode-switcher">
+    <button id="btn-vista-normal" type="button" class="mode-btn active" onclick="cambiarModo('normal')">
+      Vista General
+    </button>
+    <button id="btn-mantenimiento" type="button" class="mode-btn" onclick="cambiarModo('mantenimiento')">
+      Mantenimiento en tiempo real
+    </button>
+  </div>
+
+  <!-- webxr primero conserva el overlay en Android; quick-look lanza ARKit nativo en iOS -->
+  <model-viewer
+    id="bogie"
+    src="Bogie.glb"
+    alt="Modelo 3D del bogie"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-placement="floor"
+    ar-scale="fixed"
+    camera-controls
+    shadow-intensity="1"
+    exposure="1">
+
+    <button id="ar-button" slot="ar-button">
+      Visualizar en mi espacio
+    </button>
+
+    <div id="ar-info-panel">
+      <h3 id="ar-titulo">Bogie - Ferrocarril del Pacífico</h3>
+      <p><strong>Créditos:</strong> Sebastian Troncoso y Juan Carlos Rengifo para Pacific+</p>
+      <table id="ar-tabla-mantenimiento">
+        <tbody>
+          <tr><td><span class="dot dot-rojo"></span> <strong>Rojo:</strong></td><td>Urgente prioritario</td></tr>
+          <tr><td><span class="dot dot-amarillo"></span> <strong>Amarillo:</strong></td><td>Requiere mantenimiento</td></tr>
+          <tr><td><span class="dot dot-verde"></span> <strong>Verde:</strong></td><td>En buen estado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <img id="ar-watermark" src="LogoPacific.jpeg" alt="Marca de agua Pacific+">
+  </model-viewer>
+
+  <section id="panel-mantenimiento" class="panel">
+    <h2>Código de Colores - Mantenimiento en Tiempo Real</h2>
+    <p>Prioridad y estado operativo de los componentes del bogie:</p>
+    <table class="tabla-semaforo">
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>Descripción / Acción Requerida</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-rojo"></span> Rojo</span></td>
+          <td>Componente requiere mantenimiento urgente prioritario.</td>
+        </tr>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-amarillo"></span> Amarillo</span></td>
+          <td>Componente requiere mantenimiento.</td>
+        </tr>
+        <tr>
+          <td><span class="badge-color"><span class="dot dot-verde"></span> Verde</span></td>
+          <td>Componente en buen estado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Bogie - Ferrocarril del Pacífico</h2>
+    <p><strong>Créditos:</strong> Sebastian Troncoso y Juan Carlos Rengifo para Pacific+</p>
+    <p><a href="https://www.pacificplus.co" target="_blank">www.pacificplus.co</a></p>
+  </section>
+</main>
+
+<script>
+  const modelViewer = document.getElementById('bogie');
+  const btnNormal = document.getElementById('btn-vista-normal');
+  const btnMantenimiento = document.getElementById('btn-mantenimiento');
+  const panelMantenimiento = document.getElementById('panel-mantenimiento');
+  const arTablaMantenimiento = document.getElementById('ar-tabla-mantenimiento');
+  const arTitulo = document.getElementById('ar-titulo');
+
+  function cambiarModo(modo) {
+    if (modo === 'mantenimiento') {
+      modelViewer.setAttribute('src', 'BOGIE_MANTENIMIENTO.glb');
+      panelMantenimiento.style.display = 'block';
+      arTablaMantenimiento.style.display = 'table';
+      btnMantenimiento.classList.add('active');
+      btnNormal.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Mantenimiento en Tiempo Real';
+    } else {
+      modelViewer.setAttribute('src', 'Bogie.glb');
+      panelMantenimiento.style.display = 'none';
+      arTablaMantenimiento.style.display = 'none';
+      btnNormal.classList.add('active');
+      btnMantenimiento.classList.remove('active');
+      arTitulo.textContent = 'Bogie - Ferrocarril del Pacífico';
+    }
+  }
+
+  modelViewer.addEventListener('ar-status', (event) => {
+    if (event.detail.status === 'session-started') {
+      modelViewer.classList.add('is-in-ar');
+    } else if (event.detail.status === 'not-presenting') {
+      modelViewer.classList.remove('is-in-ar');
+    }
+  });
+</script>
+
+</body>
+</html>
